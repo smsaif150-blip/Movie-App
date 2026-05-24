@@ -4,10 +4,19 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.example.movieapp.data.MovieResponse
+import com.example.movieapp.data.Result
 import com.example.movieapp.databinding.SampleViewBinding
 import com.squareup.picasso.Picasso
 
-class MovieListAdapter(val dataList: MovieResponse): RecyclerView.Adapter<MovieListAdapter.ViewHolder>() {
+class MovieListAdapter(var dataList: List<Result>): RecyclerView.Adapter<MovieListAdapter.ViewHolder>() {
+
+
+    fun setFilteredList(dataList: List<Result>)
+    {
+        this.dataList = dataList
+        notifyDataSetChanged()
+    }
+
     override fun onCreateViewHolder(
         parent: ViewGroup,
         viewType: Int
@@ -20,20 +29,19 @@ class MovieListAdapter(val dataList: MovieResponse): RecyclerView.Adapter<MovieL
         holder: ViewHolder,
         position: Int
     ) {
-        val data = dataList
-        val formatted = String.format("%.1f",data.results[position].vote_average)
-        holder.binding.title.text = data.results[position].title
-        val imageUrl = "https://tmdb.org/t/p/w500${data.results[position].poster_path}"
+        val data = dataList[position]
+        val formatted = String.format("%.1f",data.vote_average)
+        holder.binding.title.text = data.title
+        val imageUrl = "https://tmdb.org/t/p/w500${data.poster_path}"
         Picasso.get().load(imageUrl).into(holder.binding.poster)
-        holder.binding.releaseDate.text = "Release Date: "+data.results[position].release_date
+        holder.binding.releaseDate.text = "Release Date: "+data.release_date
         holder.binding.rating.text = "⭐Rating: "+formatted
-        holder.binding.language.text = "Language: "+data.results[position].original_language
+        holder.binding.language.text = "Language: "+data.original_language
     }
 
     override fun getItemCount(): Int {
-        return dataList.results.size
+        return dataList.size
     }
-
 
     inner class ViewHolder(val binding: SampleViewBinding): RecyclerView.ViewHolder(binding.root)
 }
